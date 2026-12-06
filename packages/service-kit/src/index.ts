@@ -122,3 +122,10 @@ const WINDOWS_RESERVED_NAME =
 export function isWindowsReservedName(segment: string): boolean {
   return WINDOWS_RESERVED_NAME.test(segment);
 }
+
+/** The longest prefix within `max` code points, so a cut never lands inside a
+ * surrogate pair. A value that fits comes back unchanged. */
+export function clipToCodePoints(value: string, max: number): string {
+  const characters = [...value];
+  return characters.length <= max ? value : characters.slice(0, max).join("");
+}
