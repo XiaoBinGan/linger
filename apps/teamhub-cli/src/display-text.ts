@@ -21,3 +21,12 @@ export const accountIdentityText = (
     ? `${text} - Microsoft sign-in name, the mailbox address may differ`
     : text;
 };
+
+/**
+ * The longest prefix within `max` code points, so a cut never lands inside an
+ * astral character and keep half of one.
+ */
+export const clipToCodePoints = (value: string, max: number): string => {
+  const characters = [...value];
+  return characters.length <= max ? value : characters.slice(0, max).join("");
+};
