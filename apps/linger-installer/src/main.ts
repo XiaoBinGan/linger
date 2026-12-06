@@ -260,11 +260,23 @@ function setupCommand(options: {
 }
 // The desktop client shows this line, so it carries the real cause; only an
 // access error points at permissions.
+/** How much of a failed start's message the line carries. */
+const START_REASON_CODE_POINTS = 1500;
+
+/** The longest prefix within `max` code points, so a cut never lands inside an
+ * astral character and keep half of one. */
+function clipToCodePoints(value: string, max: number): string {
+  const characters = [...value];
+  return characters.length <= max ? value : characters.slice(0, max).join("");
+}
+
 export function startFailure(error: unknown) {
   const code = (error as { code?: unknown } | undefined)?.code;
   // Every line: a cause can list one reason per line.
   const reason =
-    error instanceof Error ? error.message.trim().slice(0, 1500) : "";
+    error instanceof Error
+      ? clipToCodePoints(error.message.trim(), START_REASON_CODE_POINTS)
+      : "";
   if (code === "EACCES" || code === "EPERM")
     return `Installer could not start: ${reason} Check the installation package and home directory permissions.`;
   return `Installer could not start${typeof code === "string" && code ? ` (${code})` : ""}: ${reason || "unknown error."}`;
