@@ -5,6 +5,7 @@ import remarkStringify from "remark-stringify";
 import { unified } from "unified";
 import type { CommandExecutionContext } from "./command-definition.js";
 import { CliError } from "./errors.js";
+import { clipToCodePoints } from "./display-text.js";
 
 /** The same cut TeamHub applies to a page a provider opened. */
 export const maxMarkdownCharacters = 20000;
@@ -204,9 +205,10 @@ export async function htmlToMarkdown(
   )?.properties?.href;
   const baseURL =
     typeof baseHref === "string" ? resolve(baseHref, pageURL) : undefined;
-  const title = plainText(textOf(find(tree, "title")))
-    .slice(0, maxTitleCharacters)
-    .trim();
+  const title = clipToCodePoints(
+    plainText(textOf(find(tree, "title"))),
+    maxTitleCharacters,
+  ).trim();
   // A lone article is the page's text; several are a feed inside main.
   const articles = findAll(tree, "article");
   const content =
