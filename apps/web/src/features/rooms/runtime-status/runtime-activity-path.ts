@@ -1,4 +1,10 @@
 import type { TeamHubRuntimePresentationEventRecord } from "@/features/teamhub/teamhub-types";
+import { clipToCodePoints } from "@linger/service-kit";
+
+/** A command longer than this many code points is shortened. */
+const COMMAND_TRUNCATE_ABOVE = 88;
+/** How much of that command the activity row keeps. */
+const COMMAND_PREVIEW_CODE_POINTS = 85;
 
 import { isRunInterruption } from "./runtime-failure-message";
 import {
@@ -395,5 +401,7 @@ function commandSummary(activity: RuntimeActivityPresentation) {
 }
 
 function truncateCommand(value: string) {
-  return value.length > 88 ? `${value.slice(0, 85).trimEnd()}...` : value;
+  return [...value].length > COMMAND_TRUNCATE_ABOVE
+    ? `${clipToCodePoints(value, COMMAND_PREVIEW_CODE_POINTS).trimEnd()}...`
+    : value;
 }
