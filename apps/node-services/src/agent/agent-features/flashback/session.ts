@@ -8,6 +8,7 @@ import type {
 } from "../contracts.js";
 import type { Flashback, FlashbackSuggestion } from "../../../flashback.js";
 import { renderFlashbackContext } from "./prompt.js";
+import { clipToCodePoints } from "../../../sensitive-text.js";
 
 /** How a session reaches the Context instance whose input it reacts to. */
 export interface FlashbackContextPorts {
@@ -104,7 +105,7 @@ export class FlashbackSession {
       tenant_id: input.tenantId,
       owner_actor_id: input.ownerActorId,
       ...(input.roomId ? { room_id: input.roomId } : {}),
-      text: input.text.slice(0, 8000),
+      text: clipToCodePoints(input.text, 8000),
     });
     if (!suggestion) return;
     const stale = () => input.signal.aborted || this.#accepted !== sequence;

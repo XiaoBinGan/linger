@@ -23,6 +23,7 @@ import {
   normalizeRegisteredNodeMetadata,
   WikiCandidateValidationError,
 } from "./wiki-candidate-validation.js";
+import { clipToCodePoints } from "../sensitive-text.js";
 
 /**
  * The candidate Wiki tree a generation builds in its operation directory:
@@ -111,7 +112,7 @@ export function generationInvocationError(error: unknown): ActorAssetError {
   if (error instanceof ActorAssetError) return error;
   const detail =
     error instanceof Error && error.message.trim()
-      ? error.message.replace(/\s+/gu, " ").slice(0, 500)
+      ? clipToCodePoints(error.message.replace(/\s+/gu, " "), 500)
       : undefined;
   // A request too large for one invocation fails again on every retry.
   if (error instanceof ModelCallError && error.kind === "invalid_request")
@@ -179,7 +180,7 @@ export function safeRunError(error: unknown): string {
     );
   }
   return error instanceof ActorAssetError
-    ? error.message.slice(0, 512)
+    ? clipToCodePoints(error.message, 512)
     : "Wiki generation failed";
 }
 

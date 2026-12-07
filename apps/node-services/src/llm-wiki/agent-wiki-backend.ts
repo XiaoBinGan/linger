@@ -74,6 +74,7 @@ import {
   safeRunError,
   synchronizeWikiIndexes,
 } from "./wiki-candidate-tree.js";
+import { clipToCodePoints } from "../sensitive-text.js";
 import {
   readEntityIndex,
   renderEntityRegistry,
@@ -1238,7 +1239,7 @@ ${renderExcerpts(
           issues: issues.slice(0, 20).map(({ code, page, detail }) => ({
             code,
             page,
-            detail: detail.slice(0, 300),
+            detail: clipToCodePoints(detail, 300),
           })),
         },
         "ERROR",
@@ -1422,7 +1423,7 @@ ${renderExcerpts(
     const listing = fresh
       .map(
         ([, todo], index) =>
-          `- [${index + 1}] ${todo.type} "${todo.name}" (slug ${todo.slug ?? "none"}, ${todo.refs.size} sources): ${(normalizedNotes(todo.notes)[0] ?? "").replace(/\s+/gu, " ").slice(0, 240)}`,
+          `- [${index + 1}] ${todo.type} "${todo.name}" (slug ${todo.slug ?? "none"}, ${todo.refs.size} sources): ${clipToCodePoints((normalizedNotes(todo.notes)[0] ?? "").replace(/\s+/gu, " "), 240)}`,
       )
       .join("\n");
     const registry = renderEntityRegistry(
