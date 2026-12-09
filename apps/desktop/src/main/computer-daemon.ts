@@ -33,6 +33,7 @@ import {
   type SystemPermissions,
 } from "./system-permissions.js";
 import { processProxyEnv } from "./system-proxy.js";
+import { clipToCodePoints } from "./clip-code-points.js";
 
 // The child process seam; tests use a fake child.
 export interface DaemonChild {
@@ -884,6 +885,9 @@ export class ComputerDaemonModule implements Module {
 // Starts the daemon executable with only the given environment. Its stderr
 // (the daemon log) and any stdout that is not a status line go to logFile.
 // A record of the daemon's log: Go's log package prefix, then the level.
+/** How much of the Daemon's first crash line a failure keeps. */
+const CRASH_REASON_CODE_POINTS = 500;
+
 const LOG_RECORD =
   /^\d{4}\/\d{2}\/\d{2} \d{2}:\d{2}:\d{2}(?:\.\d+)? (?:DEBUG|INFO|WARN|ERROR)\b/;
 // The first line of a Go runtime crash.
@@ -931,7 +935,7 @@ export const spawnDaemon =
       const text = line.trim();
       if (!text || crashed || LOG_RECORD.test(text)) return;
       crashed = GO_CRASH.test(text);
-      reason = text.slice(0, 500);
+      reason = clipToCodePoints(text, CRASH_REASON_CODE_POINTS);
     });
     createInterface({ input: child.stdout }).on("line", (line) => {
       if (line.startsWith("{")) for (const listener of lines) listener(line);
