@@ -1,4 +1,5 @@
 import { spawn } from "node:child_process";
+import { clipToCodePoints, tailToCodePoints } from "./clip-code-points.js";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import {
   closeSync,
@@ -180,6 +181,11 @@ import type {
   SetupRuntimeRow,
   SetupTransferSubject,
 } from "../shared/setup.js";
+
+/** How much of the installer's stderr a failure keeps. */
+const INSTALLER_REASON_CODE_POINTS = 1500;
+/** How much of one inspect stderr line the log keeps. */
+const INSPECT_LOG_CODE_POINTS = 300;
 
 // The pinned linger source this build installs, written by the release build:
 // downloaded from `url` (or a mirror of it), or bundled in the app at `file`.
@@ -686,7 +692,7 @@ export function legacyMigrationResult(
   if (run.code !== 0)
     return {
       failure:
-        run.error.trim().slice(-1500) ||
+        tailToCodePoints(run.error.trim(), INSTALLER_REASON_CODE_POINTS) ||
         `The installer exited with code ${run.code}.`,
       skipped: [],
     };
@@ -2379,7 +2385,7 @@ export class LocalServerModule implements Module {
       createInterface({ input: child.stderr }).on("line", (line) => {
         if (!line.trim() || logged++ >= 20) return;
         this.#ctx?.log.info("local_server.inspect_log", {
-          line: line.slice(0, 300),
+          line: clipToCodePoints(line, INSPECT_LOG_CODE_POINTS),
         });
       });
       // The report is the last line; lines before it count the bytes of the
@@ -5234,7 +5240,8 @@ export class LocalServerModule implements Module {
     let reason = "";
     child.stderr.on("data", (chunk: Buffer) => {
       const text = chunk.toString("utf8");
-      reason = text.trim().slice(0, 1500) || reason;
+      reason =
+        clipToCodePoints(text.trim(), INSTALLER_REASON_CODE_POINTS) || reason;
     });
     // By line, so a timing event split across chunks still parses.
     createInterface({ input: child.stderr }).on("line", (line) => {
@@ -5244,7 +5251,7 @@ export class LocalServerModule implements Module {
         log?.info("local_server.installer_runtime_timings", { ...event });
       else
         log?.warn("local_server.installer_stderr", {
-          line: line.slice(0, 1500),
+          line: clipToCodePoints(line, INSTALLER_REASON_CODE_POINTS),
         });
     });
     const origin = await new Promise<string>((resolve, reject) => {
