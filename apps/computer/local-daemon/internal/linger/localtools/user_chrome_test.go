@@ -943,8 +943,10 @@ func TestToolGuidesCoverEverydayChromeConnection(t *testing.T) {
 		!strings.Contains(NativeLinuxToolGuide, "finish explicit desktop tasks with app defaults") {
 		t.Fatal("Linux ToolGuide missing explicit browser search or workflow continuity guidance")
 	}
-	if strings.Contains(NativeLinuxToolGuide, "teamhub browser connect") {
-		t.Fatal("Linux ToolGuide should not mention teamhub browser connect")
+	// Linux connects the user's everyday Chrome now, so its guide carries the
+	// same instruction the macOS and Windows guides do.
+	if !strings.Contains(NativeLinuxToolGuide, "teamhub browser connect") {
+		t.Fatal("Linux ToolGuide should mention teamhub browser connect")
 	}
 }
 
@@ -988,7 +990,9 @@ func TestToolGuidesStayLeanWithoutPlaybookDuplication(t *testing.T) {
 			}
 		}
 	}
-	if len(MacToolGuide) > 900 || len(WindowsToolGuide) > 650 || len(NativeLinuxToolGuide) > 450 {
+	// Linux now carries the everyday-Chrome sentence the other two guides have,
+	// so its budget matches the sentence's length.
+	if len(MacToolGuide) > 900 || len(WindowsToolGuide) > 650 || len(NativeLinuxToolGuide) > 720 {
 		t.Fatalf("ToolGuides exceeded lean budget: mac=%d win=%d linux=%d", len(MacToolGuide), len(WindowsToolGuide), len(NativeLinuxToolGuide))
 	}
 }
