@@ -120,4 +120,15 @@ description: Concise metadata description.
     ).toBe("Concise metadata description.");
     expect(parseMemoryMarkdown("# Title only\n").summary).toBe("Title only");
   });
+
+  it("marks a summary cut at the limit even when a sentence ends there", () => {
+    // The 180th character is the end of a sentence, so firstSentenceEnd finds it
+    // inside the limit and returns it as though the note ended there — with no
+    // ellipsis and the rest of the body silently dropped.
+    const body = `${"x".repeat(179)}. and then a lot more text that goes on`;
+    const summary = parseMemoryMarkdown(`# Long note\n\n${body}`).summary;
+
+    expect(Array.from(summary).length).toBeLessThanOrEqual(180);
+    expect(summary.endsWith("...")).toBe(true);
+  });
 });

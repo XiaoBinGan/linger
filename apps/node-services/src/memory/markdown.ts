@@ -129,7 +129,16 @@ function shortenSummary(value: string, maximum: number): string {
   const characters = Array.from(normalized);
   const sentenceEnd = firstSentenceEnd(characters, maximum);
   if (sentenceEnd !== undefined) {
-    return characters.slice(0, sentenceEnd).join("").trim();
+    const sentence = characters.slice(0, sentenceEnd).join("").trim();
+    // A sentence that ends exactly at the limit with more text behind it is a
+    // cut, not an ending: say so, the way the truncation branch below does.
+    if (sentenceEnd === maximum && characters.length > maximum) {
+      return `${characters
+        .slice(0, maximum - 3)
+        .join("")
+        .trimEnd()}...`;
+    }
+    return sentence;
   }
   if (characters.length <= maximum) return normalized;
 
